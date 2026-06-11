@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Room</title>
+
+    <style>
+
+        nav{
+            border-bottom:1px solid black;
+            padding:10px;
+            display:flex;
+            gap:20px;
+            margin-bottom:20px;
+        }
+
+        nav a{
+            text-decoration:none;
+        }
+
+        body{
+            font-family: Arial, sans-serif;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+        }
+
+        .game-info{
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        .board{
+            display:grid;
+            grid-template-columns:repeat(3,100px);
+            grid-template-rows:repeat(3,100px);
+            gap:5px;
+        }
+
+        .cell{
+            font-size:2rem;
+            cursor:pointer;
+        }
+
+        .status{
+            margin-top:20px;
+            font-size:1.2rem;
+            font-weight:bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="./home.html">Home</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./createroom.html">Create Room</a>
+        <a href="./joinroom.html">Join Room</a>
+        <a href="./login.html">Login</a>
+        <a href="./signup.html">Signup</a>
+    </nav>
+
+    <div class="game-info">
+
+        <h2 id="roomId">
+            Room:
+        </h2>
+
+        <p id="playerX">
+            Player X:
+        </p>
+
+        <p id="playerO">
+            Player O:
+        </p>
+
+        <p id="currentTurn">
+            Current Turn:
+        </p>
+
+    </div>
+
+    <div class="board">
+
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+
+    </div>
+
+    <div
+        class="status"
+        id="status"
+    >
+        Connecting...
+    </div>
+
+    <script src="./js/config.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"></script>
+
+    <script>
+
+        const params =
+            new URLSearchParams(
+                window.location.search
+            )
+        const roomId =
+            params.get("roomId")
+
+        if(!roomId){
+
+            alert("Room ID missing")
+
+            window.location.href =
+                "./home.html"
+
+        }
+
+        const socket =
+            io(
+                API_URL,
+                {
+                    withCredentials:true
+                }
+            )
+                
+        const cells =
+            document.querySelectorAll(
+                ".cell"
+            )
+
+        function renderBoard(board){
+
+            cells.forEach(
+                (cell,index)=>{
+                    cell.textContent =
+                        board[index] || ""
+                }
+            )
+
+        }
+
+        function renderPlayers(players){
+
+            const playerX =
+                players.find(
+                    player =>
+                    player.symbol === "X"
+                )
+
+            const playerO =
+                players.find(
+                    player =>
+                    player.symbol === "O"
+                )
+
+            document.getElementById(
+                "playerX"
+            ).textContent =
+                `Player X: ${
+                    playerX
+                    ? playerX.username
+                    : "Waiting..."
+                }`
+
+            document.getElementById(
+                "playerO"
+            ).textContent =
+                `Player O: ${
+                    playerO
+                    ? playerO.username
+                    : "Waiting..."
+                }`
+
+        }
+
+        socket.on(
+            "connect",
+            ()=>{
+                socket.emit(
+                    "join-room",
+                    roomId
+                )
+                socket.emit(
+                    "get-room-state",
+                    roomId
+                )
+
+            }
+        )
+        socket.on(
+            "room-state",
+            (room)=>{
+
+                document.getElementById(
+                    "roomId"
+                ).textContent =
+                    `Room: ${room.roomId}`
+
+                document.getElementById(
+                    "currentTurn"
+                ).textContent =
+                    `Current Turn: ${room.currentTurn}`
+
+                renderPlayers(
+                    room.players
+                )
+
+                renderBoard(
+                    room.board
+                )
+
+                if(
+                    room.players.length < 2
+                ){
+
+                    document.getElementById(
+                        "status"
+                    ).textContent =
+                        "Waiting for opponent..."
+
+                }else{
+
+                    document.getElementById(
+                        "status"
+                    ).textContent =
+                        "Game Started"
+
+                }
+
+            }
+        )
+
+        socket.on(
+            "made-move",
+            (data)=>{
+
+                renderBoard(
+                    data.board
+                )
+
+                document.getElementById(
+                    "currentTurn"
+                ).textContent =
+                    `Current Turn: ${data.nextTurn}`
+
+            }
+        )
+
+        socket.on(
+            "game-over",
+            (data)=>{
+
+                renderBoard(
+                    data.board
+                )
+
+                if(data.draw){
+
+                    document.getElementById(
+                        "status"
+                    ).textContent =
+                        "Game Draw"
+
+                }else{
+
+                    document.getElementById(
+                        "status"
+                    ).textContent =
+                        `Winner: ${data.winner}`
+
+                }
+
+            }
+        )
+
+        socket.on(
+            "move-error",
+            (message)=>{
+
+                alert(message)
+
+            }
+        )
+
+        socket.on(
+            "room-error",
+            (message)=>{
+
+                alert(message)
+
+            }
+        )
+
+        cells.forEach(
+            cell=>{
+                cell.addEventListener(
+                    "click",
+                    ()=>{
+
+                        const index =
+                            Number(
+                                cell.dataset.index
+                            )
+
+                        socket.emit(
+                            "make-move",
+                            {
+                                roomId,
+                                index
+                            }
+                        )
+
+                    }
+                )
+
+            }
+        )
+
+    </script>
+
+</body>
+</html>

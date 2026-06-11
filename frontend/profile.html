@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>profile</title>
+
+    <style>
+
+        nav{
+            border-bottom:1px solid black;
+            padding:10px;
+            display:flex;
+            gap:20px;
+        }
+
+        nav a{
+            text-decoration:none;
+        }
+
+        .formdiv{
+            border:2px solid black;
+            padding:100px;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="./home.html">Home</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./createroom.html">Create Room</a>
+        <a href="./joinroom.html">Join Room</a>
+        <a href="./login.html">Login</a>
+        <a href="./signup.html">Signup</a>
+    </nav>
+
+    <div class="formdiv">
+
+        <h1 id="username"></h1>
+
+        <br><br><br>
+
+        <p id="totalMatches">
+            total matches:
+            <span id="total"></span>
+        </p>
+
+        <p id="totalWins">
+            total wins:
+            <span id="win"></span>
+        </p>
+
+        <p id="totalDefeats">
+            total defeats:
+            <span id="defeat"></span>
+        </p>
+
+    </div>
+
+    <script src="./js/config.js"></script>
+
+    <script>
+
+        async function getProfile(){
+
+            try{
+
+                const response =
+                    await fetch(
+                        `${API_URL}/user/profile`,
+                        {
+                            credentials:"include"
+                        }
+                    )
+
+                const data =
+                    await response.json()
+
+                if(!response.ok){
+
+                    alert(data.message)
+
+                    window.location.href =
+                        "./login.html"
+
+                    return
+                }
+
+                document.getElementById(
+                    "username"
+                ).textContent =
+                    `Username: ${data.username}`
+
+                document.getElementById(
+                    "total"
+                ).textContent =
+                    data.totalMatches
+
+                document.getElementById(
+                    "win"
+                ).textContent =
+                    data.totalWins
+
+                document.getElementById(
+                    "defeat"
+                ).textContent =
+                    data.totalMatches -
+                    data.totalWins
+
+            }catch(error){
+
+                console.log(error)
+
+                alert("Server Error")
+
+            }
+
+        }
+
+        getProfile()
+
+    </script>
+
+</body>
+</html>

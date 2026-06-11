@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+
+    <style>
+
+        nav{
+            border-bottom:1px solid black;
+            padding:10px;
+            display:flex;
+            gap:20px;
+        }
+
+        nav a{
+            text-decoration:none;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        .buttons{
+            margin:100px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        button{
+            margin:10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="./home.html">Home</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./createroom.html">Create Room</a>
+        <a href="./joinroom.html">Join Room</a>
+        <a href="./login.html">Login</a>
+        <a href="./signup.html">Signup</a>
+    </nav>
+
+    <h1>Multiplayer Tic Tac Toe</h1>
+
+    <div class="buttons">
+
+        <button id="createRoomBtn">
+            CREATE ROOM
+        </button>
+
+        <button id="joinRoomBtn">
+            JOIN ROOM
+        </button>
+
+    </div>
+
+    <script>
+
+        document
+            .getElementById(
+                "createRoomBtn"
+            )
+            .addEventListener(
+                "click",
+                ()=>{
+                    window.location.href =
+                        "./createroom.html"
+                }
+            )
+
+        document
+            .getElementById(
+                "joinRoomBtn"
+            )
+            .addEventListener(
+                "click",
+                ()=>{
+                    window.location.href =
+                        "./joinroom.html"
+                }
+            )
+
+    </script>
+
+</body>
+</html>
